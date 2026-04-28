@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexCRM - Pro Edition</title>
+    <!-- خطوط عربية وإنجليزية -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- أيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Light Theme Variables */
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-body: #f3f4f6;
+            --bg-card: #ffffff;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --sidebar-width: 260px;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+        }
+
+        /* Dark Theme Variables */
+        body.dark-mode {
+            --bg-body: #111827;
+            --bg-card: #1f2937;
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --border: #374151;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.3s, color 0.3s; }
+        
+        body {
+            font-family: 'Cairo', sans-serif; /* Default Arabic */
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* English Font override */
+        body[lang="en"] { font-family: 'Inter', sans-serif; }
+
+        /* Sidebar */
+        aside {
+            width: var(--sidebar-width);
+            background-color: var(--bg-card);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 50;
+            right: 0;
+        }
+        
+        body[dir="ltr"] aside { right: auto; left: 0; border-left: none; border-right: 1px solid var(--border); }
+
+        .brand {
+            padding: 24px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            list-style: none;
+            padding: 0 12px;
+            margin-top: 20px;
+        }
+
+        .nav-item {
+            margin-bottom: 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            margin-right: var(--sidebar-width);
+            padding: 30px;
+        }
+
+        body[dir="ltr"] main { margin-right: 0; margin-left: var(--sidebar-width); }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header-title h1 { font-size: 1.8rem; font-weight: 700; }
+        .header-title p { color: var(--text-muted); margin-top: 5px; }
+
+        .controls { display: flex; gap: 10px; }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        .btn-outline { background-color: transparent; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-outline:hover { background-color: var(--border); }
+        .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+
+        /* Dashboard Grid */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .stat-value { font-size: 2rem; font-weight: 800; margin: 10px 0; }
+        .stat-label { color: var(--text-muted); font-size: 0.9rem; }
+        .stat-icon { float: right; font-size: 1.5rem; opacity: 0.2; }
+        body[dir="ltr"] .stat-icon { float: left; }
+
+        /* Tables */
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 16px; text-align: right; border-bottom: 1px solid var(--border); }
+        body[dir="ltr"] th, body[dir="ltr"] td { text-align: left; }
+        th { color: var(--text-muted); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; }
+        tr:hover { background-color: rgba(0,0,0,0.02); }
+        body.dark-mode tr:hover { background-color: rgba(255,255,255,0.02); }
+
+        /* Pipeline (Kanban) */
+        .pipeline-board {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding-bottom: 20px;
+        }
+        
+        .pipeline-col {
+            min-width: 280px;
+            background-color: rgba(0,0,0,0.03);
+            border-radius: 12px;
+            padding: 15px;
+        }
+        
+        body.dark-mode .pipeline-col { background-color: rgba(255,255,255,0.03); }
+
+        .col-header {
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .deal-card {
+            background-color: var(--bg-card);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            cursor: grab;
+        }
+        
+        .deal-title { font-weight: 600; margin-bottom: 5px; }
+        .deal-value { color: var(--success); font-weight: 600; font-size: 0.9rem; }
+        .deal-client { color: var(--text-muted); font-size: 0.85rem; display: flex; align-items: center; gap: 5px; margin-bottom: 10px; }
+        
+        .deal-actions { display: flex; gap: 5px; border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
+        .move-btn { flex: 1; padding: 4px; font-size: 0.8rem; background: var(--bg-body); border: none; border-radius: 4px; cursor: pointer; }
+        .move-btn:hover { background: var(--border); }
+
+        /* Status Badges */
+        .badge { padding: 4px 8px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .badge-new { background: #e0e7ff; color: #4338ca; }
+        .badge-nego { background: #fef3c7; color: #b45309; }
+        .badge-won { background: #d1fae5; color: #047857; }
+        .badge-lost { background: #fee2e2; color: #b91c1c; }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+            display: none; justify-content: center; align-items: center; z-index: 100;
+        }
+        .modal {
+            background: var(--bg-card);
+            width: 90%; max-width: 500px;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        .modal h2 { margin-bottom: 20px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; }
+        .form-control {
+            width: 100%; padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-body);
+            color: var(--text-main);
+            font-family: inherit;
+        }
+        .form-control:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+        /* Toast */
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 10px; }
+        body[dir="ltr"] #toast-container { right: auto; left: 20px; }
+        .toast {
+            background: var(--bg-card); border-left: 4px solid var(--success);
+            padding: 15px 20px; border-radius: 8px; box-shadow: var(--shadow);
+            display: flex; align-items: center; gap: 10px; animation: slideIn 0.3s ease;
+        }
+        body[dir="ltr"] .toast { border-left: none; border-right: 4px solid var(--success); }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        body[dir="ltr"] @keyframes slideIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            aside { transform: translateX(100%); width: 260px; }
+            body[dir="ltr"] aside { transform: translateX(-100%); }
+            aside.open { transform: translateX(0); }
+            main { margin: 0; padding: 15px; }
+            .mobile-menu-btn { display: block; }
+        }
+        .mobile-menu-btn { display: none; font-size: 1.5rem; background: none; border: none; color: var(--text-main); cursor: pointer; margin-left: 15px; }
+        body[dir="ltr"] .mobile-menu-btn { margin-left: 0; margin-right: 15px; }
+
+        /* Hidden Sections */
+        section { display: none; }
+        section.active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside id="sidebar">
+        <div class="brand">
+            <i class="fa-solid fa-layer-group"></i> NexCRM
+        </div>
+        <ul class="nav-links">
+            <li class="nav-item"><a class="nav-link active" onclick="router('dashboard')"><i class="fa-solid fa-chart-pie"></i> <span data-i18n="dashboard">لوحة التحكم</span></a></li>
+            <li class="nav-item"><a class="nav-link" onclick="router('clients')"><i class="fa-solid fa-users"></i> <span data-i18n="clients">العملاء</span></a></li>
+            <li class="nav-item"><a class="nav-link" onclick="router('pipeline')"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span data-i18n="pipeline">المبيعات</span></a></li>
+            <li class="nav-item"><a class="nav-link" onclick="router('tasks')"><i class="fa-solid fa-list-check"></i> <span data-i18n="tasks">المهام</span></a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main>
+        <header>
+            <div style="display: flex; align-items: center;">
+                <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+                <div class="header-title">
+                    <h1 id="page-title">لوحة التحكم</h1>
+                    <p id="page-subtitle">نظرة عامة على أداء عملك</p>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-outline" onclick="toggleLang()" title="Change Language">
+                    <i class="fa-solid fa-globe"></i> <span id="lang-display">EN</span>
+                </button>
+                <button class="btn btn-outline" onclick="toggleTheme()">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <button class="btn btn-primary" onclick="openModal('general-modal')">
+                    <i class="fa-solid fa-plus"></i> <span data-i18n="add_new">جديد</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- DASHBOARD SECTION -->
+        <section id="dashboard" class="active">
+            <div class="grid-3">
+                <div class="card">
+                    <div class="stat-icon" style="color: var(--primary)"><i class="fa-solid fa-users"></i></div>
+                    <div class="stat-label" data-i18n="total_clients">إجمالي العملاء</div>
+                    <div class="stat-value" id="stat-clients">0</div>
+                </div>
+                <div class="card">
+                    <div class="stat-icon" style="color: var(--success)"><i class="fa-solid fa-sack-dollar"></i></div>
+                    <div class="stat-label" data-i18n="revenue">الإيرادات (مكتمل)</div>
+                    <div class="stat-value" id="stat-revenue">$0</div>
+                </div>
+                <div class="card">
+                    <div class="stat-icon" style="color: var(--warning)"><i class="fa-solid fa-spinner"></i></div>
+                    <div class="stat-label" data-i18n="pending_deals">صفقات قيد التنفيذ</div>
+                    <div class="stat-value" id="stat-pending">0</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 20px;" data-i18n="recent_activity">آخر النشاطات</h3>
+                <div class="table-container">
+                    <table id="recent-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="type">النوع</th>
+                                <th data-i18n="details">التفاصيل</th>
+                                <th data-i18n="date">التاريخ</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- CLIENTS SECTION -->
+        <section id="clients">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                    <input type="text" id="client-search" class="form-control" style="width: 250px;" placeholder="بحث..." onkeyup="renderClients()">
+                    <button class="btn btn-outline btn-sm" onclick="exportCSV()"><i class="fa-solid fa-download"></i> <span data-i18n="export">تصدير Excel</span></button>
+                </div>
+                <div class="table-container">
+                    <table id="clients-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="name">الاسم</th>
+                                <th data-i18n="company">الشركة</th>
+                                <th data-i18n="email">البريد الإلكتروني</th>
+                                <th data-i18n="phone">الهاتف</th>
+                                <th data-i18n="actions">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PIPELINE SECTION -->
+        <section id="pipeline">
+            <div class="pipeline-board" id="pipeline-container">
+                <!-- Columns will be generated by JS -->
+            </div>
+        </section>
+
+        <!-- TASKS SECTION -->
+        <section id="tasks">
+            <div class="card" style="max-width: 800px; margin: 0 auto;">
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <input type="text" id="new-task-input" class="form-control" placeholder="أضف مهمة جديدة...">
+                    <button class="btn btn-primary" onclick="addTaskQuick()"><i class="fa-solid fa-plus"></i></button>
+                </div>
+                <ul id="tasks-list" style="list-style: none;"></ul>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Universal Modal -->
+    <div class="modal-overlay" id="general-modal">
+        <div class="modal">
+            <div style="position: absolute; top: 20px; left: 20px; cursor: pointer; font-size: 1.2rem;" onclick="closeModal()">✕</div>
+            <h2 id="modal-title">عنوان</h2>
+            <form id="dynamic-form" onsubmit="handleFormSubmit(event)">
+                <div id="modal-body"></div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;" data-i18n="save">حفظ</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <script>
+        // --- TRANSLATIONS ---
+        const i18n = {
+            ar: {
+                dashboard: "لوحة التحكم",
+                clients: "العملاء",
+                pipeline: "المبيعات (Pipeline)",
+                tasks: "المهام",
+                total_clients: "إجمالي العملاء",
+                revenue: "الإيرادات (مكتمل)",
+                pending_deals: "صفقات قيد التنفيذ",
+                recent_activity: "آخر النشاطات",
+                type: "النوع",
+                details: "التفاصيل",
+                date: "التاريخ",
+                name: "الاسم",
+                company: "الشركة",
+                email: "البريد الإلكتروني",
+                phone: "الهاتف",
+                actions: "إجراءات",
+                export: "تصدير Excel",
+                add_new: "جديد",
+                save: "حفظ",
+                add_client: "إضافة عميل",
+                add_deal: "إضافة صفقة",
+                search_ph: "بحث...",
+                new: "جديد",
+                negotiation: "تفاوض",
+                won: "مكتملة",
+                lost: "مفقودة",
+                client_name: "اسم العميل",
+                deal_title: "عنوان الصفقة",
+                amount: "القيمة",
+                delete: "حذف",
+                task_added: "تمت إضافة المهمة",
+                confirm_delete: "هل أنت متأكد؟",
+                saved: "تم الحفظ بنجاح",
+                client_added: "تم إضافة العميل",
+                deal_added: "تمت إضافة الصفقة"
+            },
+            en: {
+                dashboard: "Dashboard",
+                clients: "Clients",
+                pipeline: "Sales Pipeline",
+                tasks: "Tasks",
+                total_clients: "Total Clients",
+                revenue: "Revenue (Won)",
+                pending_deals: "Pending Deals",
+                recent_activity: "Recent Activity",
+                type: "Type",
+                details: "Details",
+                date: "Date",
+                name: "Name",
+                company: "Company",
+                email: "Email",
+                phone: "Phone",
+                actions: "Actions",
+                export: "Export Excel",
+                add_new: "Add New",
+                save: "Save",
+                add_client: "Add Client",
+                add_deal: "Add Deal",
+                search_ph: "Search...",
+                new: "New",
+                negotiation: "Negotiation",
+                won: "Won",
+                lost: "Lost",
+                client_name: "Client Name",
+                deal_title: "Deal Title",
+                amount: "Amount",
+                delete: "Delete",
+                task_added: "Task added",
+                confirm_delete: "Are you sure?",
+                saved: "Saved successfully",
+                client_added: "Client added",
+                deal_added: "Deal added"
+            }
+        };
+
+        // --- STATE MANAGEMENT ---
+        let state = {
+            lang: 'ar',
+            theme: 'light',
+            clients: JSON.parse(localStorage.getItem('nex_clients')) || [
+                {id: 1, name: "أحمد محمد", company: "تقنية المستقبل", email: "ahmed@test.com", phone: "01012345678", date: "2023-10-01"}
+            ],
+            deals: JSON.parse(localStorage.getItem('nex_deals')) || [
+                {id: 1, clientId: 1, title: "تصميم هوية", amount: 5000, stage: "new", date: "2023-10-05"},
+                {id: 2, clientId: 1, title: "تطوير موقع", amount: 15000, stage: "negotiation", date: "2023-10-10"}
+            ],
+            tasks: JSON.parse(localStorage.getItem('nex_tasks')) || [
+                {id: 1, text: "اتصال بالعميل أحمد", done: false}
+            ]
+        };
+
+        // --- CORE FUNCTIONS ---
+        function saveState() {
+            localStorage.setItem('nex_clients', JSON.stringify(state.clients));
+            localStorage.setItem('nex_deals', JSON.stringify(state.deals));
+            localStorage.setItem('nex_tasks', JSON.stringify(state.tasks));
+            updateUI();
+        }
+
+        function t(key) {
+            return i18n[state.lang][key] || key;
+        }
+
+        function applyLanguage() {
+            const html = document.documentElement;
+            html.lang = state.lang;
+            html.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('lang-display').innerText = state.lang === 'ar' ? 'EN' : 'AR';
+            
+            // Update static text
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                el.innerText = t(el.getAttribute('data-i18n'));
+            });
+            
+            // Update placeholders
+            if(state.lang === 'en') {
+                document.getElementById('client-search').placeholder = "Search...";
+                document.getElementById('new-task-input').placeholder = "Add a new task...";
+            } else {
+                document.getElementById('client-search').placeholder = "بحث...";
+                document.getElementById('new-task-input').placeholder = "أضف مهمة جديدة...";
+            }
+            updateUI(); // Re-render dynamic content
+        }
+
+        function toggleLang() {
+            state.lang = state.lang === 'ar' ? 'en' : 'ar';
+            applyLanguage();
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            state.theme = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
+        }
+
+        function router(pageId) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            // Simple active link logic
+            const links = document.querySelectorAll('.nav-link');
+            if(pageId === 'dashboard') links[0].classList.add('active');
+            if(pageId === 'clients') links[1].classList.add('active');
+            if(pageId === 'pipeline') links[2].classList.add('active');
+            if(pageId === 'tasks') links[3].classList.add('active');
+
+            document.getElementById('page-title').innerText = t(pageId);
+            updateUI();
+            
+            // Close sidebar on mobile
+            if(window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // --- UI RENDERERS ---
+
+        function updateUI() {
+            renderDashboard();
+            renderClients();
+            renderPipeline();
+            renderTasks();
+        }
+
+        function renderDashboard() {
+            document.getElementById('stat-clients').innerText = state.clients.length;
+            
+            const wonDeals = state.deals.filter(d => d.stage === 'won');
+            const revenue = wonDeals.reduce((sum, d) => sum + Number(d.amount), 0);
+            document.getElementById('stat-revenue').innerText = '$' + revenue.toLocaleString();
+            
+            const pending = state.deals.filter(d => d.stage === 'new' || d.stage === 'negotiation').length;
+            document.getElementById('stat-pending').innerText = pending;
+
+            // Recent Activity (Mockup based on deals)
+            const tbody = document.querySelector('#recent-table tbody');
+            tbody.innerHTML = '';
+            state.deals.slice(-5).reverse().forEach(deal => {
+                const client = state.clients.find(c => c.id == deal.clientId);
+                const row = `<tr>
+                    <td><span class="badge badge-new">${t('pipeline')}</span></td>
+                    <td>${t('deal_title')}: ${deal.title} (${client ? client.name : 'Unknown'})</td>
+                    <td>${deal.date}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function renderClients() {
+            const tbody = document.querySelector('#clients-table tbody');
+            const query = document.getElementById('client-search').value.toLowerCase();
+            tbody.innerHTML = '';
+            
+            state.clients.forEach(client => {
+                if(client.name.toLowerCase().includes(query) || client.company.toLowerCase().includes(query)) {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${client.name}</strong></td>
+                        <td>${client.company}</td>
+                        <td>${client.email}</td>
+                        <td>${client.phone}</td>
+                        <td>
+                            <button class="btn btn-outline btn-sm" style="color: var(--danger); border-color: var(--danger)" onclick="deleteClient(${client.id})">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                }
+            });
+        }
+
+        function renderPipeline() {
+            const container = document.getElementById('pipeline-container');
+            container.innerHTML = '';
+            
+            const stages = ['new', 'negotiation', 'won', 'lost'];
+            
+            stages.forEach(stage => {
+                const stageDeals = state.deals.filter(d => d.stage === stage);
+                let colHTML = `
+                    <div class="pipeline-col">
+                        <div class="col-header">
+                            <span>${t(stage)}</span>
+                            <span class="badge badge-${stage}">${stageDeals.length}</span>
+                        </div>`;
+                
+                stageDeals.forEach(deal => {
+                    const client = state.clients.find(c => c.id == deal.clientId);
+                    const moveLeft = stages[stages.indexOf(stage) - 1];
+                    const moveRight = stages[stages.indexOf(stage) + 1];
+                    
+                    colHTML += `
+                        <div class="deal-card">
+                            <div class="deal-client"><i class="fa-regular fa-user"></i> ${client ? client.name : 'Unknown'}</div>
+                            <div class="deal-title">${deal.title}</div>
+                            <div class="deal-value">$${Number(deal.amount).toLocaleString()}</div>
+                            <div class="deal-actions">
+                                ${moveLeft ? `<button class="move-btn" onclick="moveDeal(${deal.id}, '${moveLeft}')"><i class="fa-solid fa-arrow-${state.lang === 'ar' ? 'right' : 'left'}"></i></button>` : ''}
+                                ${moveRight ? `<button class="move-btn" onclick="moveDeal(${deal.id}, '${moveRight}')"><i class="fa-solid fa-arrow-${state.lang === 'ar' ? 'left' : 'right'}"></i></button>` : ''}
+                                <button class="move-btn" onclick="deleteDeal(${deal.id})" style="color: var(--danger)"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                colHTML += `</div>`;
+                container.innerHTML += colHTML;
+            });
+        }
+
+        function renderTasks() {
+            const list = document.getElementById('tasks-list');
+            list.innerHTML = '';
+            state.tasks.forEach(task => {
+                const li = document.createElement('li');
+                li.className = 'task-item';
+                li.style.cssText = `display: flex; justify-content: space-between; padding: 12px; background: var(--bg-body); margin-bottom: 8px; border-radius: 8px; align-items: center;`;
+                li.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTask(${task.id})">
+                        <span style="${task.done ? 'text-decoration: line-through; opacity: 0.6;' : ''}">${task.text}</span>
+                    </div>
+                    <button class="btn btn-outline btn-sm" onclick="deleteTask(${task.id})" style="border:none; color: var(--text-muted)"><i class="fa-solid fa-xmark"></i></button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        // --- LOGIC ACTIONS ---
+
+        // Modal Handling
+        let currentModalMode = ''; // 'client' or 'deal'
+        
+        function openModal(mode) {
+            currentModalMode = mode;
+            const modal = document.getElementById('general-modal');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+            const form = document.getElementById('dynamic-form');
+            
+            modal.style.display = 'flex';
+            body.innerHTML = '';
+
+            if(mode === 'client') {
+                title.innerText = t('add_client');
+                body.innerHTML = `
+                    <div class="form-group"><label>${t('name')}</label><input name="name" class="form-control" required></div>
+                    <div class="form-group"><label>${t('company')}</label><input name="company" class="form-control"></div>
+                    <div class="form-group"><label>${t('email')}</label><input name="email" type="email" class="form-control"></div>
+                    <div class="form-group"><label>${t('phone')}</label><input name="phone" class="form-control"></div>
+                `;
+            } else if (mode === 'deal') {
+                title.innerText = t('add_deal');
+                let options = state.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+                body.innerHTML = `
+                    <div class="form-group"><label>${t('client_name')}</label><select name="clientId" class="form-control">${options}</select></div>
+                    <div class="form-group"><label>${t('deal_title')}</label><input name="title" class="form-control" required></div>
+                    <div class="form-group"><label>${t('amount')}</label><input name="amount" type="number" class="form-control" required></div>
+                `;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('general-modal').style.display = 'none';
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            
+            if(currentModalMode === 'client') {
+                const newClient = {
+                    id: Date.now(),
+                    name: formData.get('name'),
+                    company: formData.get('company'),
+                    email: formData.get('email'),
+                    phone: formData.get('phone'),
+                    date: new Date().toISOString().split('T')[0]
+                };
+                state.clients.push(newClient);
+                showToast(t('client_added'));
+            } else if (currentModalMode === 'deal') {
+                const newDeal = {
+                    id: Date.now(),
+                    clientId: formData.get('clientId'),
+                    title: formData.get('title'),
+                    amount: formData.get('amount'),
+                    stage: 'new',
+                    date: new Date().toISOString().split('T')[0]
+                };
+                state.deals.push(newDeal);
+                showToast(t('deal_added'));
+            }
+            
+            saveState();
+            closeModal();
+            e.target.reset();
+        }
+
+        // Actions
+        function deleteClient(id) {
+            if(confirm(t('confirm_delete'))) {
+                state.clients = state.clients.filter(c => c.id !== id);
+                saveState();
+            }
+        }
+
+        function deleteDeal(id) {
+            if(confirm(t('confirm_delete'))) {
+                state.deals = state.deals.filter(d => d.id !== id);
+                saveState();
+            }
+        }
+
+        function moveDeal(id, direction) {
+            const deal = state.deals.find(d => d.id === id);
+            if(deal) {
+                deal.stage = direction;
+                saveState();
+            }
+        }
+
+        function addTaskQuick() {
+            const input = document.getElementById('new-task-input');
+            if(input.value.trim()) {
+                state.tasks.push({ id: Date.now(), text: input.value, done: false });
+                input.value = '';
+                saveState();
+                showToast(t('task_added'));
+            }
+        }
+
+        function toggleTask(id) {
+            const task = state.tasks.find(t => t.id === id);
+            if(task) { task.done = !task.done; saveState(); }
+        }
+        
+        function deleteTask(id) {
+            state.tasks = state.tasks.filter(t => t.id !== id);
+            saveState();
+        }
+
+        function exportCSV() {
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "ID,Name,Company,Email,Phone\n"; // Header
+            
+            state.clients.forEach(row => {
+                csvContent += `${row.id},"${row.name}","${row.company}",${row.email},${row.phone}\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "clients_export.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<i class="fa-solid fa-circle-check" style="color: var(--success)"></i> <span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // Initialize
+        applyLanguage();
+        updateUI();
+
+    </script>
+</body>
+</html>
